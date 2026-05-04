@@ -23,7 +23,7 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Index />} />
+          <Route path="/" element={<Prompts />} />
           <Route path="/levels" element={<Levels />} />
           <Route path="/levels/1" element={<Level1 />} />
           <Route path="/levels/2" element={<Level2 />} />

@@ -1,120 +1,58 @@
-import { useState, useCallback, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Copy, Check, Maximize, X, ExternalLink } from "lucide-react";
+import { useState, useCallback } from "react";
+import { Copy, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const prompts = [
   {
-    step: 0,
-    label: "Learn",
-    text: `You are my research aide for a True Corporation AI Immersion working session.
-
-The project knowledge contains Deep research report on executive research brief on True, a stakeholder map of the room, deep research on the CP/True digital ecosystem, an AI/data/platform/privacy/governance reference, a Thailand market & regulatory deep-dive, and a global AI benchmark report.
-
-Read across all of them and produce:
-1. A 6-bullet ecosystem snapshot (True Corp, True IDC, TrueMoney/Ascend, CP Axtra, AXONS/CPF, Amaze) — business model + current AI posture in one line each.
-2. The non-negotiable governance lenses for any use case (PDPA, NBTC, BOT, ETDA AI guideline, data residency).
-3. The 12 challenge candidates the research recommends for a Rapid Build session.
-4. Three "watch-outs" specific to this room (e.g. post-merger Telenor/dtac heritage, light CP ecosystem headcount, two privacy gatekeepers present).
-
-No action needed from me yet — this is context for what follows.`,
-  },
-  {
     step: 1,
-    label: "Widen",
-    text: `Act as a research aide for the [selected challenge] in the True / CP ecosystem context.
-
-Using the project knowledge:
-- List the key personas involved, drawn from realistic True/CP roles (e.g. Mari AI ops lead, NOC engineer, TrueMoney fraud analyst, CP Axtra category manager, AXONS field agronomist) — not generic archetypes.
-- Top 5 pains, with each tagged to which entity feels it most (True / True IDC / TrueMoney / CP Axtra / AXONS / Amaze / cross-ecosystem).
-- Current workarounds in use today (cite from the research where you can).
-- Success metrics already used by True or peers — including Mari AI's published benchmarks (22M transactions / 92% digital resolution) where the challenge is care-adjacent.
-- 5 insights tailored to this challenge, each grounded in a specific Thailand or True/CP signal.
-- 3 risks framed against PDPA, NBTC, BOT, or post-merger integration — not generic AI risks.
-
-Flag any ecosystem-reuse angle (i.e. could the same pattern travel to another CP/True business?).`,
+    label: "Explore and Understand the Data",
+    text: `I have this data. Before we do anything with it, walk me through what's in here. How many rows, what each column means, what the values look like, what's typical, what's unusual. Help me understand what I'm working with. If you spot anything that looks weird or worth a closer look, point it out.`,
   },
   {
     step: 2,
-    label: "Diagnose",
-    text: `Pick the [top pain-point] for this challenge. For this pain, run a Five Whys grounded in True/CP operating reality (e.g. legacy True+dtac stacks, NBTC consent rules for telco data beyond core service, federated data across ecosystem entities).
-
-Propose 3 root-cause hypotheses. For each, specify:
-- Disproof evidence required.
-- The minimum data cut needed AND the lawful basis under PDPA (consent / legitimate interest / contract performance) — flag if NBTC or BOT also applies.
-- The owner who would need to pull the data, named to a function (e.g. AI First programme office, True IDC platform team, TrueMoney risk, CP Axtra merchandising, Privacy/DPO team).
-
-Output:
-- A root-cause map.
-- A test plan with quick-win experiments (≤2 weeks).
-- A privacy & governance constraint sheet covering: purpose limitation, data minimization, retention, human-in-the-loop checkpoints, and whether a DPIA is triggered.`,
+    label: "Classify the Data with Justifications",
+    text: `Read through every row and classify it into the right category. Add the category and a short one-line reason as new columns for all rows. Show me the first 5 in the chat for a spot-check, and save the complete updated dataset as a new CSV / Excel file for me to download.`,
   },
   {
     step: 3,
-    label: "Ideate",
-    text: `Generate and cluster possible AI-driven ideas for this challenge into 3 Options:
-1. Process / policy / ways-of-working
-2. Analytics / ML (forecast, optimise, recommend)
-3. AI & Automation (RAG, computer vision, agentic AI)
+    label: "Find Insights and Patterns",
+    text: `Step back from the rows. What patterns do you see? What's not random? Cross-tab, group, compare — whatever makes sense for this data. Tell me the three most important things this data is saying. Use real numbers, not generic statements. Don't include any pattern based on gender, age, religion, marital status, parental status, or disability.
 
-Score each option on:
-- Impact (business value at True / CP scale)
-- Feasibility (data readiness + PDPA/NBTC/BOT path)
-- Confidence (evidence base from analogue benchmarks — cite Vodafone, Telenor, Singtel, Ant, Grab, Walmart etc. where the research supports it)
-- Time-to-value
-- Ecosystem reusability (can the pattern transfer across True / True IDC / TrueMoney / CP Axtra / AXONS / Amaze?)
+For each key pattern, include a chart or visualisation that makes the finding immediately obvious — don't just describe it in words.
 
-Recommend ONE pilot with the smallest cross-system integration surface inside the True/CP stack, the clearest value proof, and a credible sponsor named to a stakeholder cluster (executive, AI First, data platform, privacy, business unit, ecosystem, partner).`,
+CRITICAL INSTRUCTION: Do NOT generate, output, or include any OCR text, transcriptions, or raw text dumps of the generated charts in your response. Only provide your written analysis and the chart images themselves.`,
   },
   {
     step: 4,
-    label: "Brief",
-    text: `For the recommended pilot, create a one-page pilot brief including:
-
-- Target user(s) named to a True/CP role
-- Problem statement
-- Success metrics & baselines (use Mari AI / True published numbers where relevant; state assumptions clearly otherwise)
-- Target uplift over baseline
-- Key flow (5–7 steps)
-- Screens / components
-- Sample UI copy in BOTH Thai and English where customer-facing
-- Representative sample data — synthetic, Thai-context names and values, no real PII
-- Integration points across True/CP systems (e.g. Mari AI, BSS/billing, TrueMoney KYC, CP Axtra POS, True IDC hosting)
-- Guardrails: PDPA lawful basis & consent flow, NBTC service-user privacy, BOT outsourcing & fraud rules where applicable, ETDA AI guideline alignment, data residency (Thai sovereignty), bias tests, human-in-the-loop checkpoints, fallback behaviour, DPIA status
-- Decision rights: who can approve scaling, who must be consulted (Privacy/DPO, AI First, business sponsor)`,
+    label: "Sanity Check for Accuracy and Bias",
+    text: `Look back at what you concluded. First — show me your working. Which specific rows or numbers drove these patterns? Are any of them based on small samples or weak signals? Second — could any of these rules or patterns disadvantage women, older workers, parents, or any protected group, even though we didn't directly use those attributes? Be honest if you spot something to worry about.`,
   },
   {
     step: 5,
-    label: "Build",
-    text: `You are a product design expert. Using only the brief above, write a single [platform] product requirements prompt that includes:
+    label: "Sum It Up — Briefing + PowerPoint",
+    text: `Turn this into something I can show my boss. Give me two things:
 
-- Product name + one-liner (actions, process, capabilities)
-- Who it's for (named True/CP role)
-- Screens + key components
-- Brand colours: True Corp red/orange family for True-anchored use cases; neutral CP palette for ecosystem-anchored ones (state which you chose and why)
-- Main user flow
-- Sample data: synthetic, Thai-named, Thai Baht where currency applies, plausible Bangkok/regional locations, NO real PII or real customer identifiers
-- Concise headlines & CTAs in both Thai and English where the screen is customer-facing; English-only acceptable for back-office screens
-- UI instructions
-- Success metric card showing baseline vs target uplift
-- Constraints panel listing PDPA / NBTC / BOT / data-residency rules the prototype must visibly respect (e.g. consent banner, audit log entry, human-approval gate)
+(a) A one-page written briefing in the chat: the question we asked, the three biggest findings with numbers, what HR should do next, and what we couldn't conclude. Tight prose, no fluff.
 
-Return the [platform] prompt only.`,
+(b) A PowerPoint deck saved as a .pptx file I can download. Convert the briefing into slides. Embed the charts from Step 3 in the relevant findings slides — don't drop them. Use the following style consistently across every slide:
+
+- Aspect ratio: 16:9 widescreen
+- Font: Calibri throughout — 32pt slide titles, 18pt body, 12pt footnotes
+- Colours: white background, dark navy (#1E2761) for headings, charcoal (#1E293B) for body text, one gold accent (#F2A93B) for key numbers and highlights
+- Structure: title slide → 1 slide per finding (with the chart embedded) → 1 "what HR should do next" slide → 1 closing slide with the open questions
+- Numbers: display key stats as large callouts, not buried in paragraphs
+
+Do NOT dump the slide content as text in the chat — produce the .pptx file as the deliverable.`,
+  },
+  {
+    step: 6,
+    label: "Draft Personalised Content",
+    text: `Now write personalised content based on what we've found. For each person it applies to, draft a short [letter / conversation / intro / message] using their actual situation — name, role, the specific signal that flagged them. Don't be generic. About 80 words each.`,
   },
 ];
 
 const Prompts = () => {
-  const navigate = useNavigate();
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
-  const [showFullscreen, setShowFullscreen] = useState(false);
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setShowFullscreen(false);
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
 
   const handleCopy = useCallback(async (text: string, index: number) => {
     await navigator.clipboard.writeText(text);
@@ -123,144 +61,56 @@ const Prompts = () => {
   }, []);
 
   return (
-    <div className="h-screen bg-background flex flex-col overflow-hidden">
-      {/* Header */}
-      <header className="border-b border-border bg-card px-4 py-2 shrink-0">
-        <div className="max-w-[1600px] mx-auto flex items-center gap-3">
-          <Button variant="ghost" size="sm" onClick={() => navigate("/")}>
-            <ArrowLeft className="h-4 w-4 mr-1" /> Back
-          </Button>
-          <h1 className="text-lg font-semibold font-display text-card-foreground">
-            From Abstract Ideas to Working Demos
+    <div className="min-h-screen bg-muted/40">
+      <div className="max-w-4xl mx-auto px-6 py-12">
+        <div className="mb-8">
+          <h1 className="text-3xl sm:text-4xl font-bold font-display text-foreground mb-2">
+            Follow the 6-Step Prompts
           </h1>
+          <p className="text-base text-muted-foreground">
+            The six universal prompts for AI Immersion. Run them in sequence inside one chat thread.
+          </p>
         </div>
-      </header>
 
-      {/* Main content: Image left, All prompts right */}
-      <div className="flex-1 min-h-0">
-        <div className="max-w-[1600px] mx-auto h-full p-4 flex flex-col lg:flex-row gap-5">
-          {/* Left: Image – sticky, stretched vertically */}
-          <div className="w-[45%] shrink-0 rounded-lg border border-border overflow-hidden bg-black relative hidden lg:flex flex-col">
-            <div className="w-full h-full bg-black flex items-center justify-center">
-              <img
-                src="/dd-prompt.jpeg"
-                alt="Framework diagram"
-                className="w-full h-full object-contain"
-              />
-            </div>
-            <button
-              className="absolute top-3 right-3 h-8 w-8 rounded-md bg-black/60 hover:bg-black/80 text-white flex items-center justify-center z-10"
-              onClick={() => setShowFullscreen(true)}
+        <div className="space-y-5">
+          {prompts.map((prompt, index) => (
+            <div
+              key={prompt.step}
+              className="rounded-xl border border-border bg-card p-6 sm:p-8 shadow-sm"
             >
-              <Maximize className="h-4 w-4" />
-            </button>
-          </div>
-
-          {/* Mobile: Image shown above prompts */}
-          <div className="lg:hidden rounded-lg border border-border overflow-hidden bg-black relative mb-4">
-            <img
-              src="/dd-prompt.jpeg"
-              alt="Framework diagram"
-              className="w-full h-auto object-contain"
-            />
-            <button
-              className="absolute top-3 right-3 h-8 w-8 rounded-md bg-black/60 hover:bg-black/80 text-white flex items-center justify-center"
-              onClick={() => setShowFullscreen(true)}
-            >
-              <Maximize className="h-4 w-4" />
-            </button>
-          </div>
-
-          {/* Right: All prompts visible, scrollable */}
-          <div className="flex-1 min-w-0 overflow-y-auto pr-1 space-y-3">
-            <div className="flex items-center justify-between flex-wrap gap-2 mb-3">
-              <h2 className="text-base font-bold font-display text-foreground">
-                Follow the {prompts.length}-Step Framework
-              </h2>
-              <div className="flex items-center gap-2">
-                <a href="https://chat.openai.com" target="_blank" rel="noopener noreferrer">
-                  <Button size="sm" className="bg-chatgpt hover:bg-chatgpt/90 text-primary-foreground">
-                    <ExternalLink className="h-3.5 w-3.5 mr-1" /> Open ChatGPT
-                  </Button>
-                </a>
-                <a href="https://gemini.google.com" target="_blank" rel="noopener noreferrer">
-                  <Button size="sm" className="bg-gemini hover:bg-gemini/90 text-primary-foreground">
-                    <ExternalLink className="h-3.5 w-3.5 mr-1" /> Open Gemini
-                  </Button>
-                </a>
-                <a href="https://claude.ai" target="_blank" rel="noopener noreferrer">
-                  <Button size="sm" className="bg-claude hover:bg-claude/90 text-primary-foreground">
-                    <ExternalLink className="h-3.5 w-3.5 mr-1" /> Open Claude
-                  </Button>
-                </a>
+              <div className="flex items-start justify-between gap-4 mb-4">
+                <div className="flex items-center gap-4 min-w-0">
+                  <span className="inline-flex items-center justify-center h-7 w-7 rounded-full bg-primary text-primary-foreground text-xs font-bold shrink-0">
+                    {prompt.step}
+                  </span>
+                  <h2 className="text-lg sm:text-xl font-bold font-display text-card-foreground">
+                    {prompt.label}
+                  </h2>
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className={`shrink-0 ${copiedIndex === index ? "text-green-600 border-green-300" : ""}`}
+                  onClick={() => handleCopy(prompt.text, index)}
+                >
+                  {copiedIndex === index ? (
+                    <>
+                      <Check className="h-4 w-4 mr-1.5" /> Copied
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-4 w-4 mr-1.5" /> Copy
+                    </>
+                  )}
+                </Button>
               </div>
+              <p className="text-base text-muted-foreground leading-relaxed whitespace-pre-line">
+                {prompt.text}
+              </p>
             </div>
-
-            {prompts.map((prompt, index) => (
-              <div
-                key={prompt.step}
-                className="rounded-lg border border-border bg-card overflow-hidden"
-              >
-                {/* Card header */}
-                <div className="flex items-center justify-between px-4 py-2.5 border-b border-border bg-muted/30">
-                  <div className="flex items-center gap-2.5">
-                    <span className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-primary text-primary-foreground text-xs font-bold">
-                      {prompt.step}
-                    </span>
-                    <span className="text-sm font-semibold text-card-foreground font-display">
-                      {prompt.label}
-                    </span>
-                  </div>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className={`h-7 text-xs ${copiedIndex === index ? "text-green-600 border-green-300" : ""}`}
-                    onClick={() => handleCopy(prompt.text, index)}
-                  >
-                    {copiedIndex === index ? (
-                      <>
-                        <Check className="h-3 w-3 mr-1" /> Copied
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-3 w-3 mr-1" /> Copy
-                      </>
-                    )}
-                  </Button>
-                </div>
-
-                {/* Prompt content */}
-                <div className="px-4 py-3">
-                  <p className="text-sm text-card-foreground leading-relaxed whitespace-pre-line">
-                    {prompt.text}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
+          ))}
         </div>
       </div>
-
-      {/* Fullscreen image overlay */}
-      {showFullscreen && (
-        <div
-          className="fixed inset-0 z-50 bg-black flex items-center justify-center"
-          onClick={() => setShowFullscreen(false)}
-        >
-          <img
-            src="/dd-prompt.jpeg"
-            alt="Framework diagram fullscreen"
-            className="max-w-full max-h-full object-contain"
-            onClick={(e) => e.stopPropagation()}
-          />
-          <button
-            onClick={() => setShowFullscreen(false)}
-            className="absolute top-4 right-4 h-10 w-10 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center transition-colors"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-      )}
     </div>
   );
 };
