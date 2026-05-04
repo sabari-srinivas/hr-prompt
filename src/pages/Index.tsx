@@ -4,7 +4,7 @@ import { MessageSquare, ArrowRight } from "lucide-react";
 const sections = [
   {
     title: "Prompts",
-    description: "Double Diamond framework prompts for the True Corp AI immersion session. Copy and use with your favourite AI tool.",
+    description: "Double Diamond framework prompts for the AI immersion session. Copy and use with your favourite AI tool.",
     icon: MessageSquare,
     path: "/prompts",
     gradient: "from-primary to-accent",
@@ -19,13 +19,13 @@ const Index = () => {
       <div className="max-w-6xl w-full animate-fade-in">
         <div className="text-center mb-8 sm:mb-12">
           <p className="text-xs sm:text-sm font-medium tracking-widest uppercase text-muted-foreground mb-3">
-            True Corp Program &bull; Rapid Build Immersion
+            Rapid Build Immersion
           </p>
           <h1 className="text-2xl sm:text-4xl md:text-5xl font-bold font-display text-foreground mb-4">
-            True Corp AI Coaching Toolkit
+            AI Coaching Toolkit
           </h1>
           <p className="text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto">
-            Challenge cards and a step-by-step prompt framework for the True / CP AI Immersion — from problem context to a working prototype.
+            Challenge cards and a step-by-step prompt framework for the AI Immersion — from problem context to a working prototype.
           </p>
         </div>
 

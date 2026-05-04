@@ -76,7 +76,7 @@ const ChallengeCards = () => {
             <ArrowLeft className="h-4 w-4 mr-1" /> Back
           </Button>
           <h1 className="text-lg font-semibold font-display text-card-foreground">
-            True Corp Challenge Cards
+            Challenge Cards
           </h1>
         </div>
       </header>

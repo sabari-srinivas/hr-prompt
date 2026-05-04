@@ -50,7 +50,7 @@ const DeepResearch = () => {
           <iframe
             src="/documents/True_CP_AI_Immersion_Deep_Research_Report.pdf"
             className="w-full h-full"
-            title="True / CP AI Immersion Deep Research Report"
+            title="AI Immersion Deep Research Report"
           />
         </div>
       </div>
